@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03150d">
+<title>Cyber Core // Android Terminal</title>
+<style>
+:root{--bg:#03150d;--panel:#061d12;--green:#62f59a;--dim:#4b9e6b;--line:#1d7042;--muted:#9ac9a8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--green);font-family:"Courier New",monospace}
+body{overflow-x:hidden}
+#matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.20;z-index:0;pointer-events:none}
+.screen{position:relative;z-index:1;max-width:900px;margin:auto;padding:14px 14px 26px}
+.binary{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;color:#65d98b;opacity:.12;word-break:break-all;line-height:1.35;font-size:12px}
+header{border:1px solid var(--line);background:#04190fdd;text-align:center;padding:18px 8px;margin:5px 0 12px;box-shadow:0 0 18px #1b9d5033}
+.logo{font-size:clamp(23px,6vw,44px);letter-spacing:1px;text-shadow:0 0 12px #4aff91;white-space:nowrap}
+.sub{font-size:11px;color:var(--muted);margin-top:7px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{min-width:0;border:1px solid var(--line);background:#04190feF;padding:9px;box-shadow:inset 0 0 16px #0a6b3022}
+.panel h3{font-size:12px;font-weight:normal;margin:0 0 9px;padding-bottom:6px;border-bottom:1px solid #205d3b;display:flex;justify-content:space-between}
+.chart{height:78px;width:100%;display:block;background:linear-gradient(180deg,#0b321c,#04190f);border:1px solid #164b2c}
+.mini{font-size:11px;line-height:1.7;color:#9bd7a9;overflow-wrap:anywhere}
+.meter{height:7px;background:#0d321e;margin:5px 0 9px}
+.meter span{display:block;height:100%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.login-wrap{margin:18px auto;max-width:700px;border:4px solid var(--green);padding:5px;background:#04190f;box-shadow:0 0 22px #2aff7c88, inset 0 0 20px #2aff7c22}
+.login{border:1px solid #27844c;padding:14px 12px}
+.login-title{text-align:center;background:#0a321c;padding:10px 4px;margin:-14px -12px 15px;border-bottom:1px solid var(--green);font-weight:bold;font-size:clamp(14px,3.6vw,21px)}
+.version{text-align:center;color:#b3e9bf;font-size:clamp(11px,3vw,15px);margin:10px 0 16px}
+label{display:block;margin:15px 0 6px;color:#d2f5da;font-size:14px}
+input{width:100%;background:#03150d;border:2px solid #398c58;color:#a5ffbd;padding:12px 10px;font:16px "Courier New",monospace;outline:none;border-radius:0;box-shadow:inset 0 0 10px #1b9d5022}
+input:focus{border-color:var(--green);box-shadow:0 0 12px #35e97888}
+input::placeholder{color:#5b9d70}
+button{display:block;width:min(100%,330px);margin:20px auto 10px;padding:13px 8px;background:#0a351d;border:2px solid var(--green);color:#aaffc0;font:bold 16px "Courier New",monospace;letter-spacing:1px;box-shadow:0 0 14px #2aff7c66;cursor:pointer}
+button:active{transform:scale(.98);background:#14532e}
+.hint{text-align:center;font-size:11px;color:#82c997}
+.status{border-top:1px solid #28613f;margin-top:15px;padding-top:12px;font-size:12px;line-height:1.6;color:#a5e6b5;min-height:50px}
+.log{border:1px solid var(--line);background:#04190f;padding:10px;margin-top:12px;font-size:11px;line-height:1.8;color:#a5dcb2;overflow-wrap:anywhere}
+.log strong{color:var(--green)}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#69a97c;margin-top:8px}
+@media(max-width:560px){.screen{padding:8px}.grid{gap:7px}.panel{padding:7px}.mini{font-size:10px}.login-wrap{margin:12px 2px}.login{padding:12px 9px}.login-title{margin:-12px -9px 13px}}
+@media(max-width:350px){.grid{grid-template-columns:1fr}.logo{font-size:22px}}
+</style>
+</head>
+<body>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="screen">
+  <header>
+    <div class="logo">[ CYBER_CORE // ROOT ]</div>
+    <div class="sub">ANDROID SYSTEM MONITOR • DEMO INTERFACE</div>
+  </header>
+
+  <section class="grid" aria-label="System monitor panels">
+    <div class="panel"><h3>CPU LOAD <span>— ×</span></h3><div class="mini">CORE 01&nbsp; <span id="cpu">42%</span></div><div class="meter"><span id="cpuBar" style="width:42%"></span></div><canvas class="chart" id="chart1"></canvas><div class="mini">PROCESS: UI_RENDER</div></div>
+    <div class="panel"><h3>MEMORY STATUS <span>— ×</span></h3><div class="mini">RAM USE&nbsp; <span id="ram">68%</span></div><div class="meter"><span id="ramBar" style="width:68%"></span></div><canvas class="chart" id="chart2"></canvas><div class="mini">CACHE: STABLE</div></div>
+    <div class="panel"><h3>NETWORK ACTIVITY <span>— ×</span></h3><div class="mini">PACKETS: SIMULATED</div><canvas class="chart" id="chart3"></canvas><div class="mini">LOCAL DEMO • NO CONNECTION</div></div>
+    <div class="panel"><h3>ADDRESS TABLE <span>— ×</span></h3><div class="mini">DEVICE&nbsp; 192.168.0.12<br>GATEWAY 192.168.0.1<br>MODE&nbsp;&nbsp;&nbsp; OFFLINE DEMO<br>TRACE&nbsp;&nbsp; DISABLED</div></div>
+  </section>
+
+  <main class="login-wrap">
+    <div class="login">
+      <div class="login-title">SYSTEM ACCESS PANEL // DEMO</div>
+      <div class="version">ANDROID TERMINAL UI • v1.0</div>
+      <form id="demoForm">
+        <label for="loginId">LOGIN ID:</label>
+        <input id="loginId" name="loginId" autocomplete="off" placeholder="[ enter demo username ]" maxlength="32">
+        <label for="password">PASSWORD:</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="[ enter demo password ]" maxlength="64">
+        <button type="submit">[ START SIMULATION ]</button>
+      </form>
+      <div class="hint">LOCAL VISUAL DEMO • DO NOT ENTER REAL PASSWORDS</div>
+      <div class="status" id="status" aria-live="polite">STATUS: READY… WAITING FOR DEMO INPUT.</div>
+    </div>
+  </main>
+
+  <section class="grid">
+    <div class="panel"><h3>PROCESS MONITOR <span>— ×</span></h3><div class="mini">UI_RENDER ........ ACTIVE<br>VISUAL_ENGINE ... READY<br>REMOTE_ACCESS ... DISABLED<br>SECURITY_MODE ... DEMO</div></div>
+    <div class="panel"><h3>MEMORY DUMP <span>— ×</span></h3><div class="mini">0x00A1  4F 2B 91 00<br>0x00A2  7C 18 03 AF<br>0x00A3  2D 60 11 8B<br>0x00A4  00 7E 4A 21</div></div>
+  </section>
+
+  <div class="log" id="log"><strong>TERMINAL LOG</strong><br>18:07:01 [OK] VISUAL SYSTEM INITIALIZED<br>18:07:02 [INFO] NETWORK ACTIONS DISABLED<br>18:07:03 [READY] AWAITING LOCAL DEMO INPUT</div>
+  <div class="foot"><span>ROOT_SHELL@ANDROID:~#</span><span>SIMULATION ONLY</span></div>
+</div>
+<script>
+(() => {
+  const canvas=document.getElementById('matrix'), ctx=canvas.getContext('2d');
+  let cols=[], font=14;
+  function resize(){canvas.width=innerWidth;canvas.height=innerHeight;const n=Math.ceil(canvas.width/font);cols=Array(n).fill(0).map(()=>Math.random()*-60);}
+  addEventListener('resize',resize);resize();
+  function rain(){ctx.fillStyle='rgba(3,21,13,.10)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#42e879';ctx.font=font+'px monospace';cols.forEach((y,i)=>{ctx.fillText(Math.random()>.5?'1':'0',i*font,y*font);if(y*font>canvas.height&&Math.random()>.975)cols[i]=0;else cols[i]++;});requestAnimationFrame(rain)}
+  rain();
+
+  function drawChart(id,seed){const c=document.getElementById(id),g=c.getContext('2d');function paint(){const w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;g.scale(dpr,dpr);g.strokeStyle='#174c2d';g.lineWidth=1;for(let x=0;x<w;x+=w/6){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=h/4){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.beginPath();for(let x=0;x<w;x+=5){const y=h*.55+Math.sin((x+seed)*.08)*h*.16+(Math.random()-.5)*h*.22;x===0?g.moveTo(x,y):g.lineTo(x,y)}g.strokeStyle='#62f59a';g.lineWidth=1.7;g.shadowColor='#62f59a';g.shadowBlur=5;g.stroke()}paint();setInterval(paint,1800)}
+  drawChart('chart1',2);drawChart('chart2',9);drawChart('chart3',15);
+
+  const form=document.getElementById('demoForm'),status=document.getElementById('status'),log=document.getElementById('log');
+  form.addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('loginId').value.trim();if(!id){status.textContent='STATUS: PLEASE ENTER A DEMO LOGIN ID.';return}status.textContent='STATUS: DEMO SESSION STARTED — NO SERVER OR DEVICE ACCESS.';const stamp=new Date().toLocaleTimeString();log.innerHTML='<strong>TERMINAL LOG</strong><br>'+stamp+' [OK] LOCAL DEMO SESSION STARTED<br>'+stamp+' [INFO] USER LABEL: '+escapeText(id)+'<br>'+stamp+' [SAFE] NO CREDENTIALS SENT OR STORED';});
+  function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  setInterval(()=>{const a=25+Math.floor(Math.random()*65),b=35+Math.floor(Math.random()*55);document.getElementById('cpu').textContent=a+'%';document.getElementById('cpuBar').style.width=a+'%';document.getElementById('ram').textContent=b+'%';document.getElementById('ramBar').style.width=b+'%';},2200);
+})();
+</script>
+</body>
+</html>
